@@ -52,7 +52,7 @@ export default function Navbar() {
       <a className={styles.skip} href="#main-content" tabIndex={0}>Skip to content</a>
       <nav className={styles.bar} aria-label="Main navigation">
         <Link href="/" className={styles.brand} onClick={closeMenu} aria-label="Shoaib Mohammed, home">
-          <span aria-hidden="true" className={styles.monogram}>S</span>
+          <span aria-hidden="true" className={styles.monogram} />
           <span>Shoaib Mohammed</span>
         </Link>
         <div className={styles.desktop}><NavigationLinks home={home} /></div>

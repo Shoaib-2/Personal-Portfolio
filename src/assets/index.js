@@ -17,6 +17,7 @@ import resumeRocketImage from "./ResumeRocketLandingPage.webp";
 export const github = githubImage.src;
 export const menu = menuImage.src;
 export const close = closeImage.src;
+export const universityOfKentLogo = "/company/university-of-kent.svg";
 export const radicalX = "/company/RadicalX.png";
 export const brandlingVilla = brandlingVillaImage.src;
 export const outlierLogo = outlierImage.src;

@@ -44,12 +44,12 @@ export default function NotebookCaseProgress({ slug, leads, publishedSlugs, chil
             }}
           >
             {marked && <span aria-hidden="true">✓ </span>}
-            {marked ? 'Page explored' : 'Mark page explored'}
+            {marked ? 'Project explored' : 'Mark project explored'}
           </button>
-          {needsLead && <p id="stamp-instruction" className={styles.hint}>Open either lead to stamp this page.</p>}
+          {needsLead && <p id="stamp-instruction" className={styles.hint}>Explore either part of this project to add it to your flight log.</p>}
           <div role="status" aria-atomic="true" className={styles.caseStatus}>
-            {marked && <p>{complete && 'Notebook complete. '}{explored.length} of {total} pages explored.</p>}
-            {temporary && marked && <p className={styles.hint}>This browser can keep new stamps for this visit only.</p>}
+            {marked && <p>{complete && 'Journey complete. '}{explored.length} of {total} projects explored.</p>}
+            {temporary && marked && <p className={styles.hint}>Newly explored projects are remembered until you reload this tab.</p>}
           </div>
         </div>
       )}

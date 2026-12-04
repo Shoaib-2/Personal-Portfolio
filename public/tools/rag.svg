@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <title>Retrieval-augmented generation</title>
+  <g stroke="#c2bbff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 5H5a1.5 1.5 0 0 0-1.5 1.5v13A1.5 1.5 0 0 0 5 21h9a1.5 1.5 0 0 0 1.5-1.5v-11L12 5Z"/>
+    <path d="M11.5 5.5v4h3.5M7 13h5m-5 3h4"/>
+    <path d="m16 15 5 2.5m2-2 3-5.5m-2 10 3 4"/>
+  </g>
+  <g fill="#181a31" stroke="#a2dcff" stroke-width="1.75">
+    <circle cx="22.5" cy="17.5" r="3"/>
+    <circle cx="27" cy="7.5" r="2.5"/>
+    <circle cx="28" cy="26.5" r="2.5"/>
+  </g>
+</svg>

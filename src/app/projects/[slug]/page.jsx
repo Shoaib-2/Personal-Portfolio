@@ -21,7 +21,7 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const project = getProject(slug);
   return {
-    title: `${project.name} | Shoaib Mohammed’s project notebook`,
+    title: `${project.name} | Shoaib Mohammed`,
     description: project.question,
   };
 }

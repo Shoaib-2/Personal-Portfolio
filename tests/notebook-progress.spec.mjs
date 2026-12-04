@@ -10,7 +10,7 @@ test.beforeEach(async ({ context, baseURL }) => {
 });
 
 async function followLead(page, lead) {
-  const stamp = page.getByRole('button', { name: 'Mark page explored' });
+  const stamp = page.getByRole('button', { name: 'Mark project explored' });
   await expect(stamp).toBeDisabled();
   await page.locator('main details summary').nth(lead).press('Enter');
   await expect(stamp).toBeEnabled();
@@ -28,31 +28,31 @@ test('the static host serves the page data used when prefetching all five notebo
 
 test('only explicit stamps enter the reading list, and all five complete it in any order', async ({ page }) => {
   await page.goto('/#projects');
-  const readingList = page.getByRole('region', { name: 'Reading list' });
-  await expect(readingList).toContainText('0 of 5 pages explored');
+  const readingList = page.getByRole('region', { name: 'Flight log' });
+  await expect(readingList).toContainText('0 of 5 projects explored');
   await page.goto('/projects/curalink');
   await followLead(page, 1);
   await page.getByRole('link', { name: 'All projects', exact: true }).click();
-  await expect(readingList).toContainText('0 of 5 pages explored');
+  await expect(readingList).toContainText('0 of 5 projects explored');
 
   for (const [index, slug] of chapterOrder.entries()) {
     await page.goto(`/projects/${slug}`);
     const stamp = await followLead(page, index % 2);
     await stamp.press('Space');
-    const marked = page.getByRole('button', { name: 'Page explored', exact: true });
+    const marked = page.getByRole('button', { name: 'Project explored', exact: true });
     await expect(marked).toBeFocused();
     await marked.press('Enter');
-    await expect(page.getByRole('main').getByRole('status')).toContainText(`${index + 1} of 5 pages explored`);
+    await expect(page.getByRole('main').getByRole('status')).toContainText(`${index + 1} of 5 projects explored`);
   }
-  await expect(page.getByRole('main').getByRole('status')).toContainText('Notebook complete');
+  await expect(page.getByRole('main').getByRole('status')).toContainText('Journey complete');
   await page.getByRole('link', { name: 'All projects', exact: true }).click();
   await expect(page).toHaveURL(/\/#projects$/);
   await page.reload();
-  await expect(readingList).toContainText('Notebook complete');
+  await expect(readingList).toContainText('Journey complete');
   await readingList.locator('summary').press('Enter');
   await expect(readingList.getByRole('link')).toHaveCount(5);
   await readingList.getByRole('link', { name: 'CuraLink' }).click();
-  await expect(page.getByRole('button', { name: 'Page explored', exact: true })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Project explored', exact: true })).toBeDisabled();
   for (const summary of await page.locator('main details summary').all()) {
     await summary.press('Enter');
     await expect(summary.locator('..')).toHaveJSProperty('open', true);
@@ -65,22 +65,22 @@ test('two tabs keep independent stamps and share a confirmed reset', async ({ pa
   const [first, second] = await Promise.all([followLead(page, 0), followLead(other, 1)]);
   await Promise.all([first.click(), second.click()]);
   for (const tab of [page, other]) {
-    await expect(tab.getByRole('main').getByRole('status')).toContainText('2 of 5 pages explored');
+    await expect(tab.getByRole('main').getByRole('status')).toContainText('2 of 5 projects explored');
   }
 
   await page.getByRole('link', { name: 'All projects', exact: true }).click();
-  const readingList = page.getByRole('region', { name: 'Reading list' });
+  const readingList = page.getByRole('region', { name: 'Flight log' });
   const reset = readingList.getByRole('button', { name: 'Reset progress' });
   await reset.click();
-  const dialog = page.getByRole('dialog', { name: 'Clear your stamps?' });
+  const dialog = page.getByRole('dialog', { name: 'Clear your flight log?' });
   await dialog.getByRole('button', { name: 'Cancel' }).press('Enter');
   await expect(reset).toBeFocused();
-  await expect(readingList).toContainText('2 of 5 pages explored');
+  await expect(readingList).toContainText('2 of 5 projects explored');
   await reset.press('Enter');
-  await dialog.getByRole('button', { name: 'Clear stamps' }).click();
+  await dialog.getByRole('button', { name: 'Clear flight log' }).click();
   await expect(readingList.getByRole('status')).toBeFocused();
-  await expect(readingList).toContainText('0 of 5 pages explored');
-  await expect(other.getByRole('button', { name: 'Mark page explored' })).toBeEnabled();
+  await expect(readingList).toContainText('0 of 5 projects explored');
+  await expect(other.getByRole('button', { name: 'Mark project explored' })).toBeEnabled();
   await page.reload();
-  await expect(readingList).toContainText('0 of 5 pages explored');
+  await expect(readingList).toContainText('0 of 5 projects explored');
 });

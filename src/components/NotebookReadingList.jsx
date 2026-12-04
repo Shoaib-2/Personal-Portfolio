@@ -26,7 +26,7 @@ export default function NotebookReadingList({ projects, progress }) {
   }
 
   return (
-    <section className={styles.readingList} aria-label="Reading list">
+    <section className={styles.readingList} aria-label="Flight log">
       <div className={styles.progressLine}>
         <p ref={countLabel} tabIndex={-1} className={styles.count} role="status">
           <span aria-hidden="true" className={styles.tally}>
@@ -34,8 +34,8 @@ export default function NotebookReadingList({ projects, progress }) {
               <i key={slug} data-stamped={explored.includes(slug)} />
             ))}
           </span>
-          <span>{explored.length} of {total} pages explored</span>
-          {complete && <strong className={styles.complete}>Notebook complete</strong>}
+          <span>{explored.length} of {total} projects explored</span>
+          {complete && <strong className={styles.complete}>Journey complete</strong>}
         </p>
         {(entries.length > 0 || resetMayReappear) && (
           <button className={styles.reset} type="button" aria-haspopup="dialog" onClick={openReset}>
@@ -46,7 +46,7 @@ export default function NotebookReadingList({ projects, progress }) {
 
       {entries.length > 0 ? (
         <details className={styles.savedList}>
-          <summary>Reading list</summary>
+          <summary>Flight log</summary>
           <ul>
             {entries.map(({ name, slug }) => (
               <li key={slug}><Link href={`/projects/${slug}`}>{name}</Link></li>
@@ -54,21 +54,21 @@ export default function NotebookReadingList({ projects, progress }) {
           </ul>
         </details>
       ) : (
-        <p className={styles.hint}>Follow either lead on a project page, then stamp it to add it to your reading list.</p>
+        <p className={styles.hint}>Explore either part of a project, then add it to your flight log.</p>
       )}
       {resetMayReappear && (
-        <p className={styles.hint} role="status">Earlier stamps may return on reload because this browser could not clear saved progress.</p>
+        <p className={styles.hint} role="status">Earlier visits may return on reload because this browser could not clear saved progress.</p>
       )}
       {temporary && entries.length > 0 && (
-        <p className={styles.hint}>This browser can keep new stamps for this visit only.</p>
+        <p className={styles.hint}>Newly explored projects are remembered until you reload this tab.</p>
       )}
 
       <dialog ref={confirmation} className={styles.resetDialog} aria-labelledby="reset-notebook-title" aria-describedby="reset-notebook-description">
-        <h2 id="reset-notebook-title">Clear your stamps?</h2>
-        <p id="reset-notebook-description">This clears the notebook stamps and reading list saved in this browser.</p>
+        <h2 id="reset-notebook-title">Clear your flight log?</h2>
+        <p id="reset-notebook-description">This clears the project visits saved in this browser.</p>
         <form method="dialog">
           <button className={styles.cancel} type="submit">Cancel</button>
-          <button className={styles.confirm} type="button" onClick={confirmReset}>Clear stamps</button>
+          <button className={styles.confirm} type="button" onClick={confirmReset}>Clear flight log</button>
         </form>
       </dialog>
     </section>

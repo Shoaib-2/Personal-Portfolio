@@ -7,27 +7,35 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: light;
-  --paper: #f7f0de;
-  --paper-light: #fffaf0;
-  --ink: #153d32;
-  --rust: #a93d20;
-  --gold: #e4aa34;
-  --muted: #536255;
-  --rule: #bebaa6;
-  --font-display: 'Instrument Serif', Georgia, serif;
+  color-scheme: dark;
+  --surface: #090910;
+  --surface-raised: #14141e;
+  --text: #f4f2f9;
+  --muted: #aeaebe;
+  --accent: #c8b8ff;
+  --highlight: #efd5ac;
+  --border: #343440;
+  --control-border: #636372;
+  --error: #ffb4ac;
+  --paper: var(--surface);
+  --paper-light: var(--surface-raised);
+  --ink: var(--text);
+  --rust: var(--accent);
+  --gold: var(--highlight);
+  --rule: var(--border);
+  --font-display: var(--font-sans);
   --font-sans: 'DM Sans Variable', 'Segoe UI', sans-serif;
   --font-mono: ui-monospace, Consolas, monospace;
   --site-width: 84rem;
   --gutter: clamp(1.25rem, 4.8vw, 4.5rem);
 }
 
-html { scroll-padding-top: 5.5rem; }
-body { margin: 0; background-color: var(--paper); color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
-::selection { background: var(--gold); color: var(--ink); }
-:focus-visible { outline: 2px solid var(--rust); outline-offset: 4px; }
-button, a, summary, input, textarea { -webkit-tap-highlight-color: rgb(169 61 32 / .14); }
-input, textarea { caret-color: var(--rust); }
+html { scroll-padding-top: 5.5rem; scrollbar-color: #575361 var(--surface); }
+body { margin: 0; background-color: var(--surface); color: var(--text); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+::selection { background: var(--accent); color: var(--surface); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+button, a, summary, input, textarea { -webkit-tap-highlight-color: transparent; }
+input, textarea { caret-color: var(--text); }
 main { min-width: 0; }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }

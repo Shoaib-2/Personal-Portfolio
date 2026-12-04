@@ -33,7 +33,13 @@ export default function Experience() {
                 <p>{experience.team && `${experience.team}, `}{experience.company_name}</p>
               </div>
               {experience.icon && (
-                <Image src={experience.icon} alt="" width={64} height={64} className={styles.companyLogo} />
+                <Image
+                  src={experience.icon}
+                  alt=""
+                  width={experience.iconSize?.width ?? 64}
+                  height={experience.iconSize?.height ?? 64}
+                  className={styles.companyLogo}
+                />
               )}
             </div>
             {experience.points.length > 0 && (

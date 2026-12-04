@@ -14,10 +14,9 @@ export default function Works() {
     <section id="projects" aria-labelledby="project-index-heading" className={styles.index}>
       <div className={styles.shell}>
         <div className={styles.indexHeading}>
-          <h2 id="project-index-heading">Project notebook</h2>
+          <h2 id="project-index-heading">Selected projects</h2>
           <span>{projects.length} projects</span>
         </div>
-        <NotebookReadingList projects={projects} progress={progress} />
         <ul className={styles.projectList}>
           {projects.map((project) => (
             <li key={project.slug} className={styles.projectRow}>
@@ -49,10 +48,14 @@ export default function Works() {
                 aria-label={`Open ${project.name} live demo`}
               >
                 Live demo
+                <svg aria-hidden="true" width="15" height="15" viewBox="0 0 20 20" fill="none">
+                  <path d="M4.5 15.5l10-10m-7 0h7v7" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
               </a>
             </li>
           ))}
         </ul>
+        <NotebookReadingList projects={projects} progress={progress} />
       </div>
     </section>
   );

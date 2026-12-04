@@ -1,4 +1,5 @@
 import {
+    universityOfKentLogo,
     radicalX,
     sorting,
     brandlingVilla,
@@ -36,33 +37,68 @@ export const navLinks = [
 const services = [
   {
     title: "React & Next.js",
-    icon: "⚛️",
+    icons: ["react", "nextjs"],
     description: "Building modern web applications",
   },
   {
     title: "Node.js",
-    icon: "🟢",
+    icons: ["nodejs"],
     description: "Backend development and APIs",
   },
   {
     title: "TypeScript",
-    icon: "💠",
+    icons: ["typescript"],
     description: "Type-safe code for reliability",
   },
   {
+    title: "WebGL",
+    icons: ["webgl"],
+    description: "Rendering interactive 3D scenes in the browser",
+  },
+  {
+    title: "Python",
+    icons: ["python"],
+    description: "Building data pipelines and AI applications",
+  },
+  {
+    title: "RAG",
+    icons: ["rag"],
+    description: "Retrieval-augmented generation grounded in source documents",
+  },
+  {
+    title: "Codex",
+    icons: ["codex"],
+    description: "Working with a coding agent on implementation and tests",
+  },
+  {
+    title: "Claude",
+    icons: ["claude"],
+    description: "Exploring software designs and reviewing code",
+  },
+  {
     title: "MongoDB",
-    icon: "🍃",
+    icons: ["mongodb"],
     description: "NoSQL database solutions",
   },
   {
     title: "PostgreSQL",
-    icon: "🐘",
+    icons: ["postgresql"],
     description: "Relational database management",
   },
   {
     title: "Docker & Git",
-    icon: "🐳",
+    icons: ["docker", "git"],
     description: "DevOps and version control",
+  },
+  {
+    title: "Microsoft Azure",
+    icons: ["azure"],
+    description: "Cloud services for applications and AI workloads",
+  },
+  {
+    title: "Google Cloud (GCP)",
+    icons: ["googlecloud"],
+    description: "Cloud computing, storage and managed services",
   },
 ];
   
@@ -71,6 +107,8 @@ const services = [
         title: "AI Software Engineer",
         company_name: "University of Kent",
         team: "AI@Kent",
+        icon: universityOfKentLogo,
+        iconSize: { width: 63, height: 34 },
         date: "Present",
         points: [],
       },

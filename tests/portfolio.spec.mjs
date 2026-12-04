@@ -109,10 +109,32 @@ test('mobile menu downloads the CV and reaches interactive Work tabs', async ({ 
     ['The Brandling Villa', 'Front-End Developer'],
     ['RadicalX AI', 'Software Engineer Intern'],
     ['Humanity Founders', 'Full Stack Developer'],
+    ['University of Kent', 'AI Software Engineer'],
   ]) {
     await work.getByRole('button', { name: company }).click();
     await expect(work.getByRole('heading', { name: title })).toBeVisible();
     await expect.poll(() => work.locator('img').evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
+  }
+});
+
+test('the tools section loads a local icon for every listed technology', async ({ page }) => {
+  await page.goto('/#about');
+  const tools = page.getByRole('region', { name: 'Tools I work with' });
+  for (const [name, icons] of [
+    ['React & Next.js', ['react', 'nextjs']], ['Node.js', ['nodejs']], ['TypeScript', ['typescript']],
+    ['WebGL', ['webgl']], ['Python', ['python']], ['RAG', ['rag']], ['Codex', ['codex']],
+    ['Claude', ['claude']], ['MongoDB', ['mongodb']], ['PostgreSQL', ['postgresql']],
+    ['Docker & Git', ['docker', 'git']], ['Microsoft Azure', ['azure']], ['Google Cloud (GCP)', ['googlecloud']],
+  ]) {
+    const row = tools.locator('dl > div').filter({ has: page.getByText(name, { exact: true }) });
+    await expect(row.locator('dt')).toHaveText(name);
+    await expect(row.locator('img')).toHaveCount(icons.length);
+    for (const id of icons) {
+      const image = row.locator(`img[src="/tools/${id}.svg"]`);
+      await image.scrollIntoViewIfNeeded();
+      await expect(image).toHaveAttribute('alt', '');
+      await expect.poll(() => image.evaluate((node) => node.naturalWidth)).toBeGreaterThan(0);
+    }
   }
 });
 
@@ -141,7 +163,7 @@ test('contact validates, keeps a failed draft and clears it after a successful r
   expect(submissions).toBe(2);
 });
 
-test('mobile notebook preview opens the chosen case and returns to the project index', async ({ page }) => {
+test('mobile flight controls open the chosen project and return to the project index', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   const hero = page.locator('section').filter({ has: page.getByRole('heading', { level: 1 }) });
