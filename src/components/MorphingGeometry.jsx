@@ -84,8 +84,8 @@ const MorphingMesh = () => {
     <mesh ref={meshRef} geometry={geometry}>
       <meshStandardMaterial
         ref={materialRef}
-        color="#3B82F6"
-        emissive="#3B82F6"
+        color="#36715C"
+        emissive="#36715C"
         emissiveIntensity={0.2}
         metalness={0.3}
         roughness={0.4}
@@ -111,10 +111,10 @@ const WireframeOverlay = () => {
     <mesh ref={meshRef} scale={1.3}>
       <icosahedronGeometry args={[1, 1]} />
       <meshBasicMaterial
-        color="#8B5CF6"
+        color="#A15A29"
         wireframe
         transparent
-        opacity={0.15}
+        opacity={0.45}
       />
     </mesh>
   );
@@ -129,9 +129,9 @@ const MorphingGeometry = ({ className = "" }) => {
         style={{ background: 'transparent' }}
       >
         <ambientLight intensity={0.4} />
-        <pointLight position={[10, 10, 10]} intensity={0.8} color="#3B82F6" />
-        <pointLight position={[-10, -5, -10]} intensity={0.4} color="#8B5CF6" />
-        <pointLight position={[0, -10, 5]} intensity={0.3} color="#10B981" />
+        <pointLight position={[10, 10, 10]} intensity={0.8} color="#36715C" />
+        <pointLight position={[-10, -5, -10]} intensity={0.4} color="#A15A29" />
+        <pointLight position={[0, -10, 5]} intensity={0.3} color="#E4AA34" />
         
         <MorphingMesh />
         <WireframeOverlay />

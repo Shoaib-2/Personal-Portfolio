@@ -1,0 +1,396 @@
+.index,
+.casePage,
+.missingPage {
+  background: var(--paper, #f7f0de);
+  color: var(--ink, #153d32);
+  font-family: var(--font-sans, sans-serif);
+}
+
+.shell {
+  width: min(100% - clamp(2.5rem, 9vw, 10rem), 75rem);
+  margin-inline: auto;
+}
+
+.index {
+  padding-block: clamp(3.5rem, 7vw, 6.5rem);
+}
+
+.indexHeading,
+.caseFooter {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.indexHeading {
+  padding-bottom: clamp(1rem, 3vw, 1.6rem);
+  border-bottom: 2px solid var(--ink, #153d32);
+}
+
+.indexHeading h2,
+.projectTitle,
+.caseHeading h1,
+.missingPage h1,
+.leadColumn h2 {
+  font-family: var(--font-display, Georgia, serif);
+  font-weight: 400;
+  letter-spacing: -.025em;
+  color: var(--ink, #153d32);
+}
+
+.indexHeading h2 {
+  font-size: clamp(2.9rem, 6vw, 5.5rem);
+  line-height: 1;
+}
+
+.indexHeading span,
+.category,
+.caseFooter h2 {
+  font-family: var(--font-mono, monospace);
+  font-size: .78rem;
+  font-weight: 500;
+  letter-spacing: .065em;
+  text-transform: uppercase;
+}
+
+.indexHeading span {
+  flex-shrink: 0;
+}
+
+.projectList,
+.technologies {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.projectRow {
+  position: relative;
+  display: grid;
+  grid-template-columns: clamp(8rem, 19vw, 14.75rem) minmax(0, 1fr) auto;
+  gap: clamp(1.25rem, 3.5vw, 3.5rem);
+  align-items: center;
+  padding-block: clamp(1.25rem, 2.5vw, 2rem);
+  border-bottom: 1px solid var(--rule, #b6b5a1);
+}
+
+.indexFigure {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1.95;
+  overflow: hidden;
+  background: var(--ink, #153d32);
+  color: var(--paper, #f7f0de);
+}
+
+.indexFigure img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.category {
+  color: var(--rust, #a93d20);
+  margin: 0 0 .35rem;
+}
+
+.projectTitle {
+  font-size: clamp(2rem, 3.6vw, 3.25rem);
+  line-height: 1.05;
+  text-decoration: none;
+}
+
+/* The notebook row is a single large link. Its independent demo link sits above it. */
+.projectTitle::after {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  content: '';
+}
+
+.projectTitle:hover,
+.projectTitle:focus-visible {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .14em;
+}
+
+.projectTitle:focus-visible::after {
+  outline: 2px solid var(--rust, #a93d20);
+  outline-offset: 3px;
+}
+
+.question {
+  max-width: 53ch;
+  margin: .55rem 0 0;
+  line-height: 1.5;
+  font-size: clamp(.95rem, 1.35vw, 1.1rem);
+  color: var(--muted, #42594d);
+}
+
+.demoLink,
+.backLink,
+.footerLink {
+  color: var(--rust, #a93d20);
+  font-size: .95rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+
+.demoLink {
+  position: relative;
+  z-index: 2;
+  justify-self: end;
+  padding-block: .6rem;
+}
+
+.casePage {
+  min-height: 100vh;
+  padding-block: clamp(2rem, 5vw, 4.75rem) clamp(3.5rem, 8vw, 7.5rem);
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: .7rem;
+  min-height: 2.75rem;
+}
+
+.backLink::before {
+  content: '';
+  width: .55em;
+  height: .55em;
+  border: solid currentColor;
+  border-width: 0 0 1.5px 1.5px;
+  transform: rotate(45deg);
+}
+
+.caseHeading {
+  margin-block: clamp(2rem, 4vw, 4rem) clamp(1.75rem, 4vw, 3.2rem);
+}
+
+.caseHeading h1 {
+  margin: .35rem 0 .8rem;
+  font-size: clamp(3rem, 8vw, 7.75rem);
+  line-height: .98;
+  overflow-wrap: anywhere;
+}
+
+.caseQuestion {
+  max-width: 55ch;
+  font-size: clamp(1.12rem, 2.2vw, 1.65rem);
+  line-height: 1.4;
+}
+
+.caseSpread {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(16rem, 1fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: start;
+  padding-top: clamp(1.25rem, 2.4vw, 2.25rem);
+  border-top: 2px solid var(--ink, #153d32);
+}
+
+.caseFigure {
+  margin: 0;
+}
+
+.caseImage {
+  display: grid;
+  place-items: center;
+  min-height: 8rem;
+  color: var(--paper, #f7f0de);
+  background: var(--ink, #153d32);
+}
+
+.caseImage img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.caseFigure figcaption {
+  margin-top: .85rem;
+  color: var(--muted, #42594d);
+  font-size: .95rem;
+  line-height: 1.55;
+}
+
+.imageFallback {
+  padding: .35rem .65rem;
+  text-align: center;
+  font-size: .9rem;
+  line-height: 1.35;
+}
+
+.leadColumn h2 {
+  margin: -.15rem 0 1rem;
+  font-size: clamp(2.15rem, 3.3vw, 3.2rem);
+  line-height: 1.1;
+}
+
+.lead {
+  border-bottom: 1px solid var(--rule, #b6b5a1);
+}
+
+.lead summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.3rem;
+  padding-block: .75rem;
+  color: var(--ink, #153d32);
+  font-size: 1.05rem;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.lead summary::-webkit-details-marker {
+  display: none;
+}
+
+.lead summary::after {
+  content: '+';
+  font: 1.45rem/1 var(--font-mono, monospace);
+  color: var(--rust, #a93d20);
+}
+
+.lead[open] summary::after {
+  content: '−';
+}
+
+.lead p {
+  margin: 0 0 1.15rem;
+  color: var(--muted, #42594d);
+  line-height: 1.65;
+}
+
+.caseDemo {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.8rem;
+  margin-top: 1.6rem;
+  padding: .55rem 1.2rem;
+  color: var(--paper, #f7f0de);
+  background: var(--ink, #153d32);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.caseDemo:hover {
+  background: var(--rust, #a93d20);
+}
+
+.caseFooter {
+  align-items: end;
+  margin-top: clamp(2.2rem, 5vw, 4.5rem);
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule, #b6b5a1);
+}
+
+.caseFooter h2 {
+  margin: 0 0 .5rem;
+  color: var(--muted, #42594d);
+}
+
+.technologies {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: .8rem;
+  row-gap: .35rem;
+}
+
+.technologies li {
+  font-size: .95rem;
+}
+
+.index a:focus-visible,
+.missingPage a:focus-visible,
+.casePage :is(a, summary):focus-visible {
+  outline: 2px solid var(--rust, #a93d20);
+  outline-offset: 4px;
+}
+
+.missingPage {
+  padding-block: clamp(4rem, 12vw, 10rem);
+  min-height: 60vh;
+}
+
+.missingPage h1 {
+  margin-block: .4rem 1rem;
+  font-size: clamp(3rem, 8vw, 7rem);
+  line-height: 1;
+}
+
+.missingPage p:not(.category) {
+  max-width: 42ch;
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+
+.missingActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 1.5rem;
+}
+
+@media (max-width: 48rem) {
+  .caseSpread {
+    grid-template-columns: 1fr;
+  }
+
+  .projectRow {
+    grid-template-columns: minmax(6rem, 27%) minmax(0, 1fr);
+    column-gap: 1rem;
+    row-gap: 0;
+  }
+
+  .indexFigure {
+    grid-row: 1 / 3;
+  }
+
+  .demoLink {
+    grid-column: 2;
+    justify-self: start;
+    padding-bottom: 0;
+  }
+
+  .caseFooter {
+    align-items: start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 30rem) {
+  .indexHeading {
+    align-items: end;
+    gap: .65rem;
+  }
+
+  .indexHeading h2 {
+    font-size: clamp(2.35rem, 9.4vw, 2.85rem);
+  }
+
+  .indexHeading span {
+    font-size: .69rem;
+  }
+
+  .projectTitle {
+    font-size: 1.85rem;
+  }
+
+  .projectText {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .category {
+    font-size: .7rem;
+  }
+}

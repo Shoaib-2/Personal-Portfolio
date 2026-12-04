@@ -1,231 +1,148 @@
-import React, { useState, useRef } from 'react';
-import { motion } from 'framer-motion';
-import emailjs from '@emailjs/browser';
-import { motionVariants } from '../design-system';
-import TimeRipplePortal from './TimeRipplePortal';
+import { lazy, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { sendContactMessage } from '../lib/sendContactMessage';
+import SceneDecoration from './SceneDecoration';
+import styles from './NotebookSections.module.css';
 
-const Notification = ({ message, type, onClose }) => (
-  <motion.div
-    initial={{ opacity: 0, y: -20 }}
-    animate={{ opacity: 1, y: 0 }}
-    exit={{ opacity: 0, y: -20 }}
-    className={`fixed z-50 top-20 sm:top-24 left-4 right-4 sm:left-auto sm:right-6 px-4 sm:px-6 py-3 sm:py-4 rounded-xl shadow-lg max-w-sm sm:max-w-md mx-auto sm:mx-0 ${
-      type === 'error' 
-        ? 'bg-red-600 text-white' 
-        : 'bg-accent-emerald text-white'
-    }`}
-  >
-    <div className="flex items-center justify-between gap-3 sm:gap-4">
-      <span className="font-medium text-sm sm:text-base">{message}</span>
-      <button onClick={onClose} className="text-xl font-bold hover:scale-110 transition-transform flex-shrink-0">
-        &times;
-      </button>
-    </div>
-  </motion.div>
-);
+const TimeRipplePortal = lazy(() => import('./TimeRipplePortal'));
+const emptyDraft = { name: '', email: '', message: '' };
+const subscribeToHydration = () => () => {};
+const clientReady = () => true;
+const serverReady = () => false;
+const deliveryTimeoutMs = 15_000;
+const notices = {
+  sent: 'Thank you. I will get back to you as soon as possible',
+  rejected: 'The email service declined your message. Your draft is here if you want to try again later.',
+  unconfirmed: 'Delivery could not be confirmed. Your draft is here. Sending again may deliver a second copy.',
+};
 
-const Contact = () => {
-  const formRef = useRef();
-  const [form, setForm] = useState({
-    name: '',
-    email: '',
-    message: '',
-  });
-  const [loading, setLoading] = useState(false);
-  const [notification, setNotification] = useState({ message: '', type: '' });
-  const [errors, setErrors] = useState({ name: '', email: '', message: '' });
+function validate(form) {
+  const errors = {};
+  if (!form.name.trim()) errors.name = 'Name is required';
+  if (!form.email.trim()) errors.email = 'Email is required';
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) errors.email = 'Please enter a valid email';
+  if (!form.message.trim()) errors.message = 'Message is required';
+  return errors;
+}
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setForm({ ...form, [name]: value });
-    setErrors({ ...errors, [name]: '' });
-  };
+export default function Contact() {
+  // Static HTML has no mail handler. Enable submission only once the client owns it.
+  const hydrated = useSyncExternalStore(subscribeToHydration, clientReady, serverReady);
+  const [form, setForm] = useState(emptyDraft);
+  const [errors, setErrors] = useState({});
+  const [delivery, setDelivery] = useState('idle');
+  const inFlight = useRef(null);
+  const submitButton = useRef(null);
+  const loading = delivery === 'sending';
 
-  const validateForm = () => {
-    let valid = true;
-    let newErrors = { name: '', email: '', message: '' };
+  useEffect(() => () => {
+    inFlight.current?.abort();
+    inFlight.current = null;
+  }, []);
 
-    if (!form.name.trim()) {
-      newErrors.name = 'Name is required';
-      valid = false;
+  function updateField(event) {
+    const { name, value } = event.target;
+    setForm((draft) => ({ ...draft, [name]: value }));
+    setErrors((previous) => ({ ...previous, [name]: undefined }));
+    if (delivery === 'sent') setDelivery('idle');
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (inFlight.current) return;
+    const invalidFields = validate(form);
+    setErrors(invalidFields);
+    const [firstInvalid] = Object.keys(invalidFields);
+    if (firstInvalid) {
+      setDelivery('idle');
+      event.currentTarget.elements.namedItem(firstInvalid)?.focus();
+      return;
     }
 
-    if (!form.email.trim()) {
-      newErrors.email = 'Email is required';
-      valid = false;
-    } else {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailRegex.test(form.email)) {
-        newErrors.email = 'Please enter a valid email';
-        valid = false;
-      }
+    // Lock synchronously so two submit events cannot start two deliveries in one render.
+    const request = new AbortController();
+    inFlight.current = request;
+    setDelivery('sending');
+    const timeout = setTimeout(() => request.abort(), deliveryTimeoutMs);
+    try {
+      const result = await sendContactMessage(form, request.signal);
+      if (inFlight.current !== request) return;
+      if (result === 'sent') setForm(emptyDraft);
+      setDelivery(result);
+    } catch {
+      // Aborting stops the browser's wait. The provider may already have accepted the message.
+      if (inFlight.current === request) setDelivery('unconfirmed');
+    } finally {
+      clearTimeout(timeout);
+      if (inFlight.current === request) inFlight.current = null;
     }
-
-    if (!form.message.trim()) {
-      newErrors.message = 'Message is required';
-      valid = false;
-    }
-
-    setErrors(newErrors);
-    return valid;
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!validateForm()) return;
-
-    setLoading(true);
-    emailjs
-      .send(
-        'service_j5j655n',
-        'template_l02rs33',
-        {
-          form_name: form.name,
-          to_name: 'Mohammed Shoaib',
-          from_email: form.email,
-          to_email: 'shoaibkkhn50665@gmail.com',
-          message: `From: ${form.name} <${form.email}>\n\n${form.message}`,
-        },
-        'F6owl-_Bq6z_7_Fjl'
-      )
-      .then(() => {
-        setLoading(false);
-        setNotification({
-          message: 'Thank you. I will get back to you as soon as possible',
-          type: 'success',
-        });
-        setForm({ name: '', email: '', message: '' });
-        setErrors({ name: '', email: '', message: '' });
-        setTimeout(() => setNotification({ message: '', type: '' }), 5000);
-      })
-      .catch((error) => {
-        setLoading(false);
-        console.error(error);
-        setNotification({
-          message: 'Something went wrong. Please try again',
-          type: 'error',
-        });
-        setTimeout(() => setNotification({ message: '', type: '' }), 5000);
-      });
-  };
+  }
 
   return (
-    <section id="contact" className="w-full py-12 md:py-20 bg-background-secondary/50">
-      <div className="section-container mx-auto">
-      {notification.message && (
-        <Notification
-          message={notification.message}
-          type={notification.type}
-          onClose={() => setNotification({ message: '', type: '' })}
-        />
-      )}
-
-      <motion.div
-        variants={motionVariants.fadeInUp}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.3 }}
-      >
-        <p className="text-accent-primary text-sm md:text-base font-semibold uppercase tracking-wider mb-2 text-left">
-          Get in Touch
-        </p>
-        <h2 className="text-responsive-h2 font-black text-text-primary mb-8 text-left">
-          Contact
-        </h2>
-      </motion.div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
-        {/* Contact Form */}
-        <div>
-          <motion.form
-            ref={formRef}
-            onSubmit={handleSubmit}
-            variants={motionVariants.staggerContainer}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.3 }}
-            className="space-y-6"
-          >
-            {/* Name Field */}
-            <motion.div variants={motionVariants.item}>
-              <label className="block text-text-primary font-medium mb-1.5 sm:mb-2 text-sm sm:text-base">
-                Your Name
-              </label>
-              <input
-                type="text"
-                name="name"
-                value={form.name}
-                onChange={handleChange}
-                placeholder="What is your name"
-                className="w-full px-3 sm:px-4 py-3 sm:py-4 bg-background-card border border-border rounded-lg sm:rounded-xl text-text-primary text-sm sm:text-base placeholder:text-text-muted focus:border-accent-primary focus:outline-none focus:ring-2 focus:ring-accent-primary/20 transition-all"
-              />
-              {errors.name && (
-                <p className="text-red-400 text-sm mt-1">{errors.name}</p>
-              )}
-            </motion.div>
-
-            {/* Email Field */}
-            <motion.div variants={motionVariants.item}>
-              <label className="block text-text-primary font-medium mb-1.5 sm:mb-2 text-sm sm:text-base">
-                Your Email
-              </label>
-              <input
-                type="email"
-                name="email"
-                value={form.email}
-                onChange={handleChange}
-                placeholder="What is your email"
-                className="w-full px-3 sm:px-4 py-3 sm:py-4 bg-background-card border border-border rounded-lg sm:rounded-xl text-text-primary text-sm sm:text-base placeholder:text-text-muted focus:border-accent-primary focus:outline-none focus:ring-2 focus:ring-accent-primary/20 transition-all"
-              />
-              {errors.email && (
-                <p className="text-red-400 text-sm mt-1">{errors.email}</p>
-              )}
-            </motion.div>
-
-            {/* Message Field */}
-            <motion.div variants={motionVariants.item}>
-              <label className="block text-text-primary font-medium mb-1.5 sm:mb-2 text-sm sm:text-base">
-                Your Message
-              </label>
+    <section id="contact" aria-labelledby="contact-heading" className={styles.section}>
+      <div className={styles.content}>
+        <h2 id="contact-heading" className={styles.heading}>Get in touch</h2>
+        <div className={styles.contactSpread}>
+          <form className={styles.form} method="post" onSubmit={handleSubmit} noValidate aria-busy={loading}>
+            <noscript>
+              <p className={styles.copy}>
+                Enable JavaScript to send a message through this form, or{' '}
+                <a className={styles.textLink} href="https://www.linkedin.com/in/mohammed-shoaib-dev/">contact me on LinkedIn</a>.
+              </p>
+            </noscript>
+            <div className={styles.fields}>
+              <div className={styles.field}>
+                <label htmlFor="contact-name">Your Name</label>
+                <input
+                  id="contact-name" name="name" autoComplete="name" placeholder="What is your name"
+                  value={form.name} onChange={updateField} readOnly={loading} required
+                  aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'name-error' : undefined}
+                />
+                {errors.name && <p id="name-error" className={styles.error}>{errors.name}</p>}
+              </div>
+              <div className={styles.field}>
+                <label htmlFor="contact-email">Your Email</label>
+                <input
+                  id="contact-email" type="email" name="email" autoComplete="email" placeholder="What is your email"
+                  value={form.email} onChange={updateField} readOnly={loading} required
+                  aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'email-error' : undefined}
+                />
+                {errors.email && <p id="email-error" className={styles.error}>{errors.email}</p>}
+              </div>
+            </div>
+            <div className={styles.field}>
+              <label htmlFor="contact-message">Your Message</label>
               <textarea
-                name="message"
-                value={form.message}
-                onChange={handleChange}
-                placeholder="What would you like to say"
-                rows="5"
-                className="w-full px-3 sm:px-4 py-3 sm:py-4 bg-background-card border border-border rounded-lg sm:rounded-xl text-text-primary text-sm sm:text-base placeholder:text-text-muted focus:border-accent-primary focus:outline-none focus:ring-2 focus:ring-accent-primary/20 transition-all resize-none"
+                id="contact-message" name="message" rows={5} placeholder="What would you like to say"
+                value={form.message} onChange={updateField} readOnly={loading} required
+                aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? 'message-error' : undefined}
               />
-              {errors.message && (
-                <p className="text-red-400 text-sm mt-1">{errors.message}</p>
-              )}
-            </motion.div>
-
-            {/* Submit Button */}
-            <motion.button
-              variants={motionVariants.item}
-              type="submit"
-              disabled={loading}
-              className="btn-primary w-full sm:w-auto px-8 sm:px-12 py-3 sm:py-4 text-sm sm:text-base disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {loading ? 'Sending...' : 'Send Message'}
-            </motion.button>
-          </motion.form>
+              {errors.message && <p id="message-error" className={styles.error}>{errors.message}</p>}
+            </div>
+            <div className={styles.formActions}>
+              <button ref={submitButton} type="submit" disabled={!hydrated || loading} className={styles.submit}>
+                {loading ? 'Sending...' : 'Send Message'}
+              </button>
+            </div>
+            {notices[delivery] && (
+              <div className={styles.notice} data-type={delivery === 'sent' ? 'success' : 'error'}>
+                <div>
+                  <p role={delivery === 'sent' ? 'status' : 'alert'}>{notices[delivery]}</p>
+                  {delivery !== 'sent' && (
+                    <a className={styles.textLink} href="https://www.linkedin.com/in/mohammed-shoaib-dev/">Contact me on LinkedIn</a>
+                  )}
+                </div>
+                <button type="button" aria-label="Dismiss message" onClick={() => {
+                  setDelivery('idle');
+                  submitButton.current.focus();
+                }}>Dismiss</button>
+              </div>
+            )}
+          </form>
+          <SceneDecoration desktopOnly interactive className={`${styles.illustration} ${styles.portalIllustration}`}>
+            <TimeRipplePortal className={styles.scene} />
+          </SceneDecoration>
         </div>
-
-        {/* Time Ripple Portal */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-          className="hidden lg:block"
-        >
-          <TimeRipplePortal className="w-full h-[450px]" />
-        </motion.div>
-      </div>
       </div>
     </section>
   );
-};
-
-export default Contact;
+}

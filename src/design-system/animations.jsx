@@ -192,4 +192,5 @@ export const motionVariants = {
   },
 };
 
-export default { animations, motionVariants };
+const animationSystem = { animations, motionVariants };
+export default animationSystem;

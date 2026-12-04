@@ -7,7 +7,6 @@ import Works from './Works';
 import Certifications from './Certifications';
 import Contact from './Contact';
 import Footer from './Footer';
-import BackgroundCanvas from './BackgroundCanvas';
 
 export {
   Navbar,
@@ -18,7 +17,6 @@ export {
   Certifications,
   Contact,
   Footer,
-  BackgroundCanvas,
   EarthCanvas, 
   StarsCanvas
 }

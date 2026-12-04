@@ -1,12 +1,9 @@
 import {
     radicalX,
-    portfolio,
     sorting,
     brandlingVilla,
     outlierLogo,
     humanityFounders,
-    VolunteerVilla,
-    reactNative,
     rankforge,
     SendStream,
     CuraLink,
@@ -70,6 +67,13 @@ const services = [
 ];
   
   const experiences = [
+      {
+        title: "AI Software Engineer",
+        company_name: "University of Kent",
+        team: "AI@Kent",
+        date: "Present",
+        points: [],
+      },
       // Humanity Founders
       {
         title: "Full Stack Developer",
@@ -127,6 +131,23 @@ const services = [
   const projects = [
     {
       name: "ResumeRocket",
+      slug: "resumerocket",
+      category: "Desktop application",
+      question: "What happens between choosing a role and tailoring a CV for it?",
+      screenshot: {
+        width: 1883, height: 924,
+        caption: "ResumeRocket’s landing page introduces CV tailoring and the desktop app.",
+      },
+      leads: [
+        {
+          title: "Follow the desktop workflow",
+          text: "The application runs on the desktop with Electron. Its browser automation fills in application forms, and bulk processing handles multiple applications. Those are the parts of the workflow to explore when you want to see how the app saves repeated input.",
+        },
+        {
+          title: "Explore AI-assisted CV tailoring",
+          text: "Choose a role and focus on the CV itself. ResumeRocket brings AI-assisted tailoring and applicant tracking system score analysis into the workflow. The landing page introduces this part of the product before you download the desktop app.",
+        },
+      ],
       description:
         "Available for download with a 7-day free trial! A full-stack desktop application automating job applications end-to-end. Features AI-powered resume tailoring with ATS score analysis, intelligent browser automation for form auto-filling, and bulk job processing. Built with Electron, React, TypeScript, and Node.js, integrating multiple AI providers (Groq, Gemini, Mistral). Published on GitHub, Gumroad, and Microsoft Store.",
       tags: [
@@ -157,6 +178,23 @@ const services = [
 
     {
       name: "CuraLink",
+      slug: "curalink",
+      category: "Health research",
+      question: "How can someone make sense of the clinical trials they find?",
+      screenshot: {
+        width: 1720, height: 951,
+        caption: "CuraLink’s welcome screen offers separate entry points for patients or caregivers and researchers.",
+      },
+      leads: [
+        {
+          title: "Follow trial discovery",
+          text: "Start with the patient or caregiver entrance shown in the screenshot. CuraLink connects people with clinical trials and experts, bringing trial listings from ClinicalTrials.gov into the application alongside matching and search.",
+        },
+        {
+          title: "Explore research summaries",
+          text: "Follow the research side of the project. CuraLink integrates PubMed publications and uses Gemini to summarise research content. The trial search and the publication summary are two different ways into the same research area.",
+        },
+      ],
       description:
         "An innovative full-stack application connecting patients with clinical trials, medical experts, and research publications. Built with Next.js, Express.js, TypeScript, and PostgreSQL, featuring Google Gemini AI for intelligent matching and content summarization. Integrates PubMed, ClinicalTrials.gov, and ORCID APIs with real-time chat, forums, and responsive design. Deployed on Render and Vercel.",
       tags: [
@@ -191,6 +229,23 @@ const services = [
 
      {
       name: "RankForge",
+      slug: "rankforge",
+      category: "Search analytics",
+      question: "How do you go from a change in keyword rankings to something you can act on?",
+      screenshot: {
+        width: 1727, height: 814,
+        caption: "The RankForge landing page links to its search optimisation platform and product demo.",
+      },
+      leads: [
+        {
+          title: "Follow a keyword ranking",
+          text: "Begin with a search term. RankForge tracks keyword rankings as part of its website SEO analysis, giving the person working on the site a specific measure to follow.",
+        },
+        {
+          title: "Read an SEO report",
+          text: "Start with the site as a whole. RankForge combines website analysis with AI-powered insights and reports, giving site owners a way to go from individual measurements to suggested improvements.",
+        },
+      ],
       description:
         "RankForge is a comprehensive, full-stack SEO analysis and optimization platform. It empowers users to analyze website SEO, track keyword rankings, and generate actionable AI-powered insights and reports. Built with React, Node.js, Tailwind CSS, and MongoDB, RankForge is designed for modern web performance and security.",
       tags: [
@@ -217,6 +272,23 @@ const services = [
 
     {
       name: "SendStream",
+      slug: "sendstream",
+      category: "Email automation",
+      question: "What can you learn about an email campaign after scheduling it?",
+      screenshot: {
+        width: 1888, height: 944,
+        caption: "SendStream’s landing page introduces newsletter automation and links to the product’s features.",
+      },
+      leads: [
+        {
+          title: "Follow campaign scheduling",
+          text: "Start before a newsletter goes out. SendStream lets its users schedule and automate email campaigns with a Mailchimp integration. The product page introduces the workflow from creating a newsletter to sending it.",
+        },
+        {
+          title: "Explore campaign analytics",
+          text: "Pick up the story after the send. SendStream provides real-time campaign analytics, so the same platform used to schedule a newsletter can also be used to follow its performance.",
+        },
+      ],
       description:
         "SendStream is a SaaS platform I built to automate, schedule, and analyze email campaigns with seamless Mailchimp integration. In beta, it has processed 1,000+ newsletters and managed over 10,000 subscribers for early users. Built with Next.js and Node.js, it delivers real-time analytics, secure flows, and a modern, user-friendly experience.",
       tags: [
@@ -251,6 +323,23 @@ const services = [
 
      {
       name: "Sort Your Life with Algo",
+      slug: "sort-your-life-with-algo",
+      category: "Interactive visualisation",
+      question: "What changes when two algorithms sort the same input?",
+      screenshot: {
+        width: 1193, height: 863,
+        caption: "The sorting tool pairs a bar visualisation with speed controls and a time-complexity panel.",
+      },
+      leads: [
+        {
+          title: "Follow Bubble Sort",
+          text: "Watch neighbouring values trade places. The bars make each movement visible, and the speed control lets you slow the sequence down. Use the complexity panel to connect what you see with the algorithm’s running time.",
+        },
+        {
+          title: "Compare Merge Sort",
+          text: "Switch algorithms and look for a different pattern. Merge Sort combines sorted groups of values. Compare that movement with Bubble Sort’s neighbouring swaps, then compare the time complexities displayed by the tool.",
+        },
+      ],
       description:
         "  The Modern Sorting Tool is a responsive, web-based application built with React and Tailwind CSS that brings sorting algorithms to life. It allows users to visualize classic algorithms like Bubble Sort, Merge Sort, and more, with controls for interaction. The tool also includes a search feature and displays the time complexity of each algorithm, making it a great educational resource.",
       tags: [

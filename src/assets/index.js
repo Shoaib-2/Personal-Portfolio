@@ -1,45 +1,34 @@
-import logo from "./logo.svg";
-import github from "./github.webp";
-import menu from "./menu.svg";
-import close from "./close.svg";
+import githubImage from "./github.webp";
+import menuImage from "./menu.svg";
+import closeImage from "./close.svg";
+import brandlingVillaImage from "./company/BrandingLogo.jpg";
+import outlierImage from "./company/outlierLogo.webp";
+import humanityFoundersImage from "./company/HumanityFoundersLogo.webp";
+import portfolioImage from "./3dportfolio.webp";
+import sortingImage from "./ModernSortTool.webp";
+import volunteerVillaImage from "./brandlingVilla.webp";
+import reactNativeImage from "./reactNative.webp";
+import rankforgeImage from "./rankforge.webp";
+import sendStreamImage from "./SendStream (1).webp";
+import curaLinkImage from "./CuraLink.webp";
+import resumeRocketImage from "./ResumeRocketLandingPage.webp";
 
-// Company logos
-import radicalX from "./company/RadicalX.png";
-import brandlingVilla from "./company/BrandingLogo.png";
-import outlierLogo from "./company/outlierLogo.png";
-import humanityFounders from "./company/HumanityFoundersLogo.webp";
+// Asset records expose the same URL shape for bundled images and files in public.
+export const github = githubImage.src;
+export const menu = menuImage.src;
+export const close = closeImage.src;
+export const radicalX = "/company/RadicalX.png";
+export const brandlingVilla = brandlingVillaImage.src;
+export const outlierLogo = outlierImage.src;
+export const humanityFounders = humanityFoundersImage.src;
+export const portfolio = portfolioImage.src;
+export const sorting = sortingImage.src;
+export const VolunteerVilla = volunteerVillaImage.src;
+export const reactNative = reactNativeImage.src;
+export const rankforge = rankforgeImage.src;
+export const SendStream = sendStreamImage.src;
+export const CuraLink = curaLinkImage.src;
+export const ResumeRocket = resumeRocketImage.src;
 
-// Project images
-import portfolio from "./3dportfolio.webp";
-import sorting from "./ModernSortTool.webp";
-import VolunteerVilla from "./brandlingVilla.webp";
-import reactNative from "./reactNative.webp";
-import rankforge from "./rankforge.webp";
-import SendStream from "./SendStream (1).webp";
-import CuraLink from "./CuraLink.webp";
-import ResumeRocket from "./ResumeRocketLandingPage.webp";
-
-// PDFs
-import HackathonCertificate from "./pdf/HackathonCertificate.pdf";
-
-export {
-  logo,
-  github,
-  menu,
-  close,
-  radicalX,
-  brandlingVilla,
-  outlierLogo,
-  humanityFounders,
-  portfolio,
-  sorting,
-  VolunteerVilla,
-  reactNative,
-  rankforge,
-  SendStream,
-  CuraLink,
-  ResumeRocket,
-  HackathonCertificate
-};
-
-
+export const resumePdf = "/documents/MohammedShoaibCV.pdf";
+export const HackathonCertificate = "/documents/HackathonCertificate.pdf";

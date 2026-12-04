@@ -41,4 +41,5 @@ export const breakpoints = {
   '2xl': '1536px',
 };
 
-export default { spacing, containers, breakpoints };
+const spacingSystem = { spacing, containers, breakpoints };
+export default spacingSystem;

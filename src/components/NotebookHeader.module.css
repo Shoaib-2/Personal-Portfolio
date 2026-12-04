@@ -1,0 +1,194 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  color: var(--ink);
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+}
+
+.bar {
+  max-width: var(--site-width);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+  min-height: 74px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.skip {
+  position: absolute;
+  left: 1rem;
+  top: -5rem;
+  padding: .75rem 1rem;
+  color: var(--paper);
+  background: var(--ink);
+  z-index: 2;
+}
+
+.skip:focus {
+  top: .5rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  font-weight: 650;
+  letter-spacing: -.035em;
+  font-size: 1.1rem;
+  white-space: nowrap;
+}
+
+.monogram {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 36px;
+  padding-left: 3px;
+  border-radius: 2px 4px 4px 2px;
+  background: var(--ink);
+  color: var(--paper);
+  font: italic 27px/1 var(--font-display);
+}
+
+.monogram::before {
+  content: '';
+  position: absolute;
+  inset: 2px auto 2px 4px;
+  border-left: 1px solid #b7b294;
+}
+
+.desktop, .links, .social {
+  display: flex;
+  align-items: center;
+}
+
+.desktop {
+  gap: clamp(1.1rem, 2.4vw, 2.5rem);
+}
+
+.links {
+  gap: clamp(.85rem, 1.65vw, 1.65rem);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.links a, .social a, .mobile summary {
+  font-size: .9rem;
+  font-weight: 550;
+  text-decoration: none;
+}
+
+.social {
+  gap: .85rem;
+  border-left: 1px solid var(--rule);
+  padding-left: clamp(.85rem, 1.6vw, 1.6rem);
+}
+
+.links a:hover, .social a:hover {
+  color: var(--rust);
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+
+.cv {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .65rem;
+  padding: .65rem 1rem;
+  min-height: 42px;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 3px;
+  font-size: .86rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.cv:hover {
+  background: var(--rust);
+}
+
+.mobile {
+  display: none;
+}
+
+@media (max-width: 950px) {
+  .bar {
+    min-height: 62px;
+  }
+
+  .desktop {
+    display: none;
+  }
+
+  .mobile {
+    display: block;
+  }
+
+  .mobile summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    min-height: 44px;
+    padding: 0 .25rem;
+  }
+
+  .mobile summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .menuIcon {
+    width: 18px;
+    height: 8px;
+    border-block: 1.5px solid currentColor;
+  }
+
+  .mobile[open] .menuIcon {
+    height: 0;
+    border-bottom: 0;
+  }
+
+  .panel {
+    position: absolute;
+    inset: 100% 0 auto;
+    padding: .75rem var(--gutter) 1.5rem;
+    background: var(--paper);
+    border-bottom: 1px solid var(--rule);
+    box-shadow: 0 14px 24px rgb(21 61 50 / .13);
+    max-height: calc(100dvh - 62px);
+    overflow-y: auto;
+  }
+
+  .links {
+    display: block;
+  }
+
+  .links a {
+    display: block;
+    padding: .65rem 0;
+    border-bottom: 1px solid var(--rule);
+    font-size: 1.1rem;
+  }
+
+  .social {
+    padding: 1rem 0;
+    border: 0;
+  }
+}
+
+@media (max-width: 950px) and (scripting: none) {
+  /* Native hash navigation leaves the disclosure open. Let it scroll away with the header. */
+  .header {
+    position: relative;
+  }
+}
