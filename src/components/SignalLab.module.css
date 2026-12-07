@@ -1,6 +1,5 @@
 .lab {
   color: var(--text);
-  background: var(--surface);
   padding: clamp(3.75rem, 7vw, 7rem) var(--gutter);
 }
 

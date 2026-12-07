@@ -1,0 +1,11 @@
+Planet textures by Solar System Scope (INOVE)
+https://www.solarsystemscope.com/textures/
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+saturn-map.webp, neptune-map.webp and mars-map.webp are resized WebP
+versions of the 2k Saturn, Neptune and Mars surface maps. saturn-ring.webp
+is a lossless WebP version of the 2k Saturn radial ring colour/alpha map.
+planetary-system.webp is a rendering of the three textured planets and rings
+from this portfolio. Lighting, composition and the interactive dust effects
+are artistic choices.

@@ -31,7 +31,7 @@
 }
 
 html { scroll-padding-top: 5.5rem; scrollbar-color: #575361 var(--surface); }
-body { margin: 0; background-color: var(--surface); color: var(--text); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+body { isolation: isolate; margin: 0; background-color: var(--surface); color: var(--text); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 ::selection { background: var(--accent); color: var(--surface); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 button, a, summary, input, textarea { -webkit-tap-highlight-color: transparent; }

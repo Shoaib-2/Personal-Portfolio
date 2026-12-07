@@ -1,0 +1,123 @@
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  background-color: #060a14;
+  background-image:
+    linear-gradient(155deg, rgb(14 25 49 / .85), rgb(6 10 21 / .75) 51%, rgb(5 8 16 / .86)),
+    url('/space/sky.webp');
+  background-size: cover;
+  background-position: center;
+}
+
+.plane {
+  position: absolute;
+  inset: 0;
+  transform-origin: center bottom;
+  mix-blend-mode: screen;
+}
+
+/* Retain the illuminated rim under the country markers and shade the reading
+   column independently of the camera. Outside Projects the veil disappears. */
+.sky::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(5 10 20 / .91) 4%, rgb(5 10 20 / .80) 28%, transparent 63%);
+  opacity: var(--flight-weight, 0);
+}
+
+.horizon {
+  position: absolute;
+  bottom: max(-5.8vh, -5rem);
+  left: 50%;
+  width: min(88vw, 139vh);
+  aspect-ratio: 1536 / 482;
+  transform: translateX(-50%);
+  mix-blend-mode: screen;
+  /* Muted body copy can pass directly over the brightest clouds on the reading pages. */
+  opacity: var(--flight-light, .22);
+}
+
+.surface {
+  position: absolute;
+  inset: 0;
+  background: url('/space/earth-horizon.webp') center bottom / 100% auto no-repeat;
+}
+
+.sky[data-earth-state='bursting'] .surface { visibility: hidden; }
+
+.horizon canvas {
+  /* Matching GPU projection gives the debris room above the photographed rim. */
+  position: absolute;
+  top: -85%;
+  left: -12%;
+  width: 124%;
+  height: 196%;
+  opacity: 0;
+}
+
+.sky[data-earth-state='bursting'] canvas { opacity: 1; }
+
+.earthControl:not([hidden]) {
+  position: fixed;
+  bottom: 1rem;
+  left: 1rem;
+  z-index: 10;
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+
+.earthControl:focus-visible {
+  clip-path: none;
+  pointer-events: auto;
+  padding: .5rem 1rem;
+  border-radius: 2rem;
+  background: #101b2b;
+  color: #eef8ff;
+  outline: 2px solid #9fdbff;
+}
+
+@media (max-aspect-ratio: 4/5) {
+  .horizon { width: 128vw; bottom: -1.6vh; }
+}
+
+@media (max-width: 700px) and (orientation: portrait) {
+  .sky::after {
+    background: linear-gradient(180deg, transparent 25%, rgb(5 10 20 / .72) 43%, #050a14 72%);
+  }
+}
+
+/* The photographed surface and its ejecta travel together as the view banks. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .horizon {
+      animation: orbit 1s linear both;
+      animation-timeline: scroll(root block);
+    }
+    @keyframes orbit {
+      from { transform: translateX(-50%); }
+      54% { transform: translate(-47%, 2%) scale(1.065); }
+      to { transform: translate(-44%, 6%) scale(1.12); }
+    }
+    :global(body:has(#portfolio-name)) .horizon {
+      animation-name: orbit, approachEarth;
+      animation-timeline: scroll(root block), scroll(root block);
+      animation-range: normal, 0 80vh;
+    }
+    @keyframes approachEarth {
+      from { opacity: .43; translate: 0 0; }
+      58% { opacity: .40; translate: 0 -8vh; }
+      to { opacity: var(--flight-light, .22); translate: 0 0; }
+    }
+  }
+}
+
+:global(body:has([data-motion-paused='true'])) .earthControl { display: none; }
+
+@media print, (forced-colors: active) {
+  .sky, .earthControl { display: none; }
+}

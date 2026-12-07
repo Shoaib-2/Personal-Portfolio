@@ -89,19 +89,20 @@ test('mobile menu downloads the CV and reaches interactive Work tabs', async ({ 
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('main')).toBeFocused();
-  const menu = page.getByRole('navigation').locator('summary', { hasText: 'Menu' });
-  const disclosure = page.getByRole('navigation').locator('details');
+  const nav = page.getByRole('navigation', { name: 'Main navigation' });
+  const menu = nav.locator('summary', { hasText: 'Menu' });
+  const disclosure = nav.locator('details');
   await menu.press('Enter');
   await page.keyboard.press('Escape');
   await expect(disclosure).toHaveJSProperty('open', false);
   await expect(menu).toBeFocused();
   await menu.click();
-  await page.getByRole('navigation').click({ position: { x: 1, y: 1 } });
+  await nav.click({ position: { x: 1, y: 1 } });
   await expect(disclosure).toHaveJSProperty('open', false);
   await menu.click();
   await downloadCv(page);
   await menu.click();
-  await page.getByRole('navigation').getByRole('link', { name: 'Work', exact: true }).click();
+  await nav.getByRole('link', { name: 'Work', exact: true }).click();
   await expect(page).toHaveURL(/#work$/);
   const work = page.locator('#work');
   for (const [company, title] of [
@@ -163,25 +164,18 @@ test('contact validates, keeps a failed draft and clears it after a successful r
   expect(submissions).toBe(2);
 });
 
-test('mobile flight controls open the chosen project and return to the project index', async ({ page }) => {
+test('mobile visitors can open a project from the introduction and return to the project index', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   const hero = page.locator('section').filter({ has: page.getByRole('heading', { level: 1 }) });
-  const previous = hero.getByRole('button', { name: 'Previous project' });
-  const next = hero.getByRole('button', { name: 'Next project' });
-  await expect(hero.getByRole('link', { name: 'ResumeRocket' })).toBeVisible();
-  await previous.focus();
-  await page.keyboard.press('Enter');
-  await expect(hero.getByRole('link', { name: 'Sort Your Life with Algo' })).toBeVisible();
-  await next.click();
-  await next.press('Space');
-  await hero.getByRole('link', { name: 'CuraLink' }).click();
+  await hero.getByRole('link', { name: 'Explore my projects' }).click();
+  const index = page.locator('#projects');
+  await index.getByRole('link', { name: 'CuraLink', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'CuraLink' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.getByRole('link', { name: 'All projects', exact: true }).click();
   await expect(page).toHaveURL(/\/#projects$/);
 
-  const index = page.locator('#projects');
   await index.getByRole('heading', { name: 'RankForge' }).getByRole('link').click();
   await expect(page.getByRole('heading', { level: 1, name: 'RankForge' })).toBeVisible();
   await page.goBack();

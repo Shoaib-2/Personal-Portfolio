@@ -1,231 +1,139 @@
-import { lazy, useEffect, useRef, useState } from 'react';
+import { lazy, useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
-import { projects } from '../constants';
+import { planets } from '../lib/planetScene';
+import usePlanetBreakup from './usePlanetBreakup';
 import SceneDecoration from './SceneDecoration';
 import styles from './SpaceJourney.module.css';
 
 const BackgroundCanvas = lazy(() => import('./BackgroundCanvas'));
-const scenery = {
-  resumerocket: 'rings',
-  curalink: 'ocean',
-  rankforge: 'eclipse',
-  sendstream: 'binary',
-  'sort-your-life-with-algo': 'moon',
-};
 
-function Arrow({ direction = 'right' }) {
-  const paths = {
-    right: 'M4 12h15m-6-6 6 6-6 6',
-    left: 'M20 12H5m6-6-6 6 6 6',
-    down: 'M12 4v15m-6-6 6 6 6-6',
-    diagonal: 'M5 19 19 5M7 5h12v12',
-  };
+function Arrow({ diagonal = false }) {
+  return <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+    <path d={diagonal ? 'M5 19 19 5M7 5h12v12' : 'M12 4v15m-6-6 6 6 6-6'} />
+  </svg>;
+}
+
+function PlanetScene() {
+  const [available, setAvailable] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const { entries, hovered, states, hover, pulse, clear } = usePlanetBreakup();
+  const pointer = useRef({ active: false, x: 0, y: 0 });
+  const pick = useRef(null);
+  const contact = useRef([0, 0, 1]);
+  const targets = useRef({});
+  const stage = useRef(null);
+  const focusedPlanet = useRef(false);
+
+  const clearInteraction = useCallback(() => {
+    pointer.current.active = false;
+    focusedPlanet.current = false;
+    if (stage.current) delete stage.current.dataset.hoverPlanet;
+    clear();
+  }, [clear]);
+  const onAvailability = useCallback((ready) => {
+    setAvailable(ready);
+    if (!ready) clearInteraction();
+  }, [clearInteraction]);
+
+  useEffect(() => {
+    if (!paused) return;
+    // The layout owns Earth on every route. Release its pause when this hero unmounts.
+    const signal = (suspended) => window.dispatchEvent(new CustomEvent('portfolio:earth-suspended', { detail: suspended }));
+    signal(true);
+    return () => { signal(false); };
+  }, [paused]);
+
+  function point(event) {
+    if (!available || paused) return;
+    const box = event.currentTarget.getBoundingClientRect();
+    const x = 2 * (event.clientX - box.left) / box.width - 1;
+    const y = 1 - 2 * (event.clientY - box.top) / box.height;
+    Object.assign(pointer.current, { x, y, active: true });
+    const hit = pick.current?.(x, y, hovered.current, contact.current) ?? null;
+    hover(hit, contact.current);
+    // The shared Earth horizon is also visible through the stage. Identify precisely
+    // which foreground pixels belong to a globe, ring or existing debris cloud.
+    if (hit) event.currentTarget.dataset.hoverPlanet = hit;
+    else delete event.currentTarget.dataset.hoverPlanet;
+  }
+
+  function leave() {
+    pointer.current.active = false;
+    if (stage.current) delete stage.current.dataset.hoverPlanet;
+    hover(null);
+  }
+
+  const releaseOnScroll = useEffectEvent(leave);
+  useEffect(() => {
+    if (!available) return;
+    // The camera and artwork move under a stationary pointer during native scrolling.
+    // Let the previous cloud reform until a fresh pointer sample identifies a hit.
+    function release() { if (pointer.current.active) releaseOnScroll(); }
+    window.addEventListener('scroll', release, { passive: true });
+    return () => window.removeEventListener('scroll', release);
+  }, [available]);
+
+  function toggleMotion() {
+    clearInteraction();
+    setPaused((value) => !value);
+  }
+
   return (
-    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
-      <path d={paths[direction]} />
-    </svg>
+    <section className={styles.scene} aria-label="Interactive planets"
+      data-ready={available} data-motion-paused={paused}>
+      <div ref={stage} className={styles.stage} onPointerMove={point} onPointerDown={point} onPointerLeave={leave}
+        onPointerCancel={leave} onPointerUp={(event) => { if (event.pointerType === 'touch') leave(event); }}>
+        <Image className={styles.poster} src="/space/planetary-system.webp" alt="" fill sizes="(max-width: 740px) 100vw, 58vw" fetchPriority="high" loading="eager" />
+        <SceneDecoration className={styles.canvas}>
+          <BackgroundCanvas entries={entries} hovered={hovered} focusedPlanetRef={focusedPlanet}
+            pointerRef={pointer} pickRef={pick} targetsRef={targets}
+            paused={paused} onAvailability={onAvailability} onSceneHidden={clearInteraction} />
+        </SceneDecoration>
+        {available && planets.map((planet) => (
+          <div key={planet.id} className={styles.target} ref={(node) => { targets.current[planet.id] = node; }}
+            style={{ left: `${planet.x * 100}%`, top: `${planet.y * 100}%`, '--diameter': `${planet.diameter * 100}cqmin` }}>
+            <button type="button" className={styles.planetHit} aria-label={`Disperse ${planet.label}`}
+              disabled={paused} data-planet-hit={planet.id} data-state={states[planet.id] ? 'bursting' : 'idle'}
+              onFocus={(event) => { focusedPlanet.current = event.currentTarget.matches(':focus-visible'); }}
+              onBlur={() => { focusedPlanet.current = false; }}
+              onClick={() => pulse(planet.id)} />
+          </div>
+        ))}
+      </div>
+      {available && (
+        <div className={styles.legend}>
+          <span className={styles.hint}>
+            {paused ? 'Planet motion paused' : <>
+              <span className={styles.mouseHint}>Hover to break a planet. Stir its dust.</span>
+              <span className={styles.touchHint}>Touch a planet to scatter it</span>
+              <span className={styles.keyHint}>Press Enter or Space to scatter a planet</span>
+            </>}
+          </span>
+          <button className={styles.motion} aria-label={paused ? 'Resume planet motion' : 'Pause planet motion'} type="button" onClick={toggleMotion}>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d={paused ? 'M8 4 20 12 8 20Z' : 'M6 4h4v16H6zM14 4h4v16h-4z'} />
+            </svg>
+          </button>
+        </div>
+      )}
+    </section>
   );
 }
 
-function flightBounds(journey, stage) {
-  // CSS enables the pinned flight only when the viewport fits it and motion is welcome.
-  const layout = getComputedStyle(stage);
-  if (layout.position !== 'sticky') return null;
-  const distance = journey.offsetHeight - stage.offsetHeight;
-  if (distance <= 0) return null;
-  return { start: window.scrollY + journey.getBoundingClientRect().top - parseFloat(layout.top), distance };
-}
-
 export default function Hero() {
-  const journey = useRef(null);
-  const stage = useRef(null);
-  const progressRef = useRef(0);
-  const steeringRef = useRef({ x: 0, y: 0 });
-  const timedFlight = useRef(false);
-  const [available, setAvailable] = useState(false);
-  const [mode, setMode] = useState('idle');
-  const [destination, setDestination] = useState(0);
-  const last = projects.length - 1;
-  const project = projects[destination];
-
-  useEffect(() => {
-    const section = journey.current;
-    const viewport = stage.current;
-    let frame = 0;
-    let visible = true;
-    function update() {
-      frame = 0;
-      if (!visible || timedFlight.current) return;
-      const bounds = flightBounds(section, viewport);
-      if (!bounds || last < 1) return;
-      const progress = Math.max(0, Math.min(1, (window.scrollY - bounds.start) / bounds.distance));
-      progressRef.current = progress;
-      viewport.style.setProperty('--flight-progress', progress.toFixed(4));
-      setDestination(Math.round(progress * last));
-    }
-    function schedule() {
-      if (visible && !frame) frame = requestAnimationFrame(update);
-    }
-    const observer = 'IntersectionObserver' in window ? new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      if (visible) schedule();
-    }) : null;
-    observer?.observe(section);
-    schedule();
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    motion.addEventListener('change', schedule);
-    window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule);
-    return () => {
-      observer?.disconnect();
-      motion.removeEventListener('change', schedule);
-      window.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
-      cancelAnimationFrame(frame);
-    };
-  }, [last]);
-
-  useEffect(() => {
-    if (mode !== 'playing') return;
-    let frame = 0;
-    let launchTime;
-    const launchProgress = progressRef.current;
-    const steering = steeringRef.current;
-    timedFlight.current = true;
-    const bounds = flightBounds(journey.current, stage.current);
-    function pause() { setMode('paused'); }
-    function onKey(event) {
-      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-        event.preventDefault();
-        const direction = event.key === 'ArrowRight' ? 1 : -1;
-        steering.x = Math.max(-1, Math.min(1, steering.x + direction * .28));
-        return;
-      }
-      if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', 'Escape'].includes(event.key)) pause();
-    }
-    function fly(now) {
-      launchTime ??= now;
-      const progress = Math.min(1, launchProgress + (now - launchTime) / 32000);
-      progressRef.current = progress;
-      setDestination(Math.round(progress * last));
-      if (bounds) window.scrollTo({ top: bounds.start + progress * bounds.distance, behavior: 'instant' });
-      if (progress === 1) setMode('complete');
-      else frame = requestAnimationFrame(fly);
-    }
-    if (available) frame = requestAnimationFrame(fly);
-    else frame = requestAnimationFrame(pause);
-    // A wheel, touch scroll, focus leaving the scene or hidden tab immediately gives navigation back to the visitor.
-    const section = journey.current;
-    const onFocus = (event) => { if (!section.contains(event.target)) pause(); };
-    const observer = new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) pause(); });
-    observer.observe(stage.current);
-    window.addEventListener('wheel', pause, { passive: true });
-    window.addEventListener('touchmove', pause, { passive: true });
-    window.addEventListener('resize', pause);
-    window.addEventListener('keydown', onKey);
-    document.addEventListener('focusin', onFocus);
-    document.addEventListener('visibilitychange', pause);
-    return () => {
-      timedFlight.current = false;
-      steering.x = 0;
-      steering.y = 0;
-      cancelAnimationFrame(frame);
-      observer.disconnect();
-      window.removeEventListener('wheel', pause);
-      window.removeEventListener('touchmove', pause);
-      window.removeEventListener('resize', pause);
-      window.removeEventListener('keydown', onKey);
-      document.removeEventListener('focusin', onFocus);
-      document.removeEventListener('visibilitychange', pause);
-    };
-  }, [mode, available, last]);
-
-  function steer(event) {
-    if (mode !== 'playing' || event.target.closest('button, a')) return;
-    if (event.pointerType === 'touch' && event.type !== 'pointerdown') return;
-    const rect = stage.current.getBoundingClientRect();
-    steeringRef.current.x = Math.max(-1, Math.min(1, 2 * (event.clientX - rect.left) / rect.width - 1));
-    steeringRef.current.y = Math.max(-1, Math.min(1, 1 - 2 * (event.clientY - rect.top) / rect.height));
-  }
-
-  function toggleFlyby() {
-    if (mode === 'playing') { setMode('paused'); return; }
-    if (progressRef.current > .995) progressRef.current = 0;
-    if (!flightBounds(journey.current, stage.current)) journey.current.scrollIntoView({ behavior: 'instant' });
-    setMode('playing');
-  }
-
-  function visit(index) {
-    if (last < 0) return;
-    setMode('idle');
-    const next = (index + projects.length) % projects.length;
-    progressRef.current = last > 0 ? next / last : 0;
-    const bounds = flightBounds(journey.current, stage.current);
-    if (bounds && last > 0) {
-      // A manual jump chooses one stop immediately. The camera animates that single flight.
-      window.scrollTo({ top: bounds.start + bounds.distance * next / last, behavior: 'instant' });
-    }
-    setDestination(next);
-  }
-
   return (
-    <section ref={journey} className={styles.journey} aria-labelledby="portfolio-name">
-      {/* Give a sky tap a focus target inside the scene. Otherwise it focuses main and pauses the flight. */}
-      <div ref={stage} className={styles.stage} tabIndex={-1} data-playing={mode === 'playing'} onPointerMove={steer} onPointerDown={steer}>
-        <div className={styles.space} aria-hidden="true">
-          <div className={styles.camera}>
-            {projects.map(({ slug }, index) => (
-              <div key={slug} className={styles.plate} data-active={destination === index}>
-                <Image src={`/space/${scenery[slug] ?? 'rings'}.webp`} alt="" fill sizes="100vw"
-                  loading={index === 0 ? 'eager' : 'lazy'} fetchPriority={index === 0 ? 'high' : 'low'} />
-              </div>
-            ))}
+    <section className={styles.journey} aria-labelledby="portfolio-name">
+      <div className={styles.inner}>
+        <div className={styles.copy}>
+          <h1 id="portfolio-name">Shoaib{' '}<span>Mohammed</span></h1>
+          <p>I’m an AI software engineer who likes making complicated things easier to use. I’ve built a tool that lets you watch a sorting algorithm work step by step and a desktop app that helps you tailor a CV to a role.</p>
+          <p>My background in frontend and full-stack engineering shapes how I build with AI today. I care about what happens after the model responds. Can you understand the answer, check it and decide what to do next?</p>
+          <div className={styles.actions}>
+            <a href="#projects" className={styles.primary}>Explore my projects <Arrow /></a>
+            <a href="#signal-lab" className={styles.secondary}>Play with AI <Arrow diagonal /></a>
           </div>
-          <SceneDecoration className={styles.stars}><BackgroundCanvas progressRef={progressRef} steeringRef={steeringRef} onAvailability={setAvailable} /></SceneDecoration>
         </div>
-        <div className={styles.inner}>
-          <div className={styles.copy}>
-            <h1 id="portfolio-name">Shoaib{' '}<span>Mohammed</span></h1>
-            <p>I’m an AI software engineer who likes making complicated things easier to use. I’ve built a tool that lets you watch a sorting algorithm work step by step and a desktop app that helps you tailor a CV to a role.</p>
-            <p>My background in frontend and full-stack engineering shapes how I build with AI today. I care about what happens after the model responds. Can you understand the answer, check it and decide what to do next?</p>
-            <div className={styles.actions}>
-              <a href="#projects" className={styles.primary}>Explore my projects <Arrow direction="down" /></a>
-              <a href="#signal-lab" className={styles.secondary}>Play with AI <Arrow direction="diagonal" /></a>
-            </div>
-          </div>
-          {project && (
-            <div className={styles.flightBar} role="region" aria-label="Project flight path">
-              <div className={styles.current} aria-live="polite" aria-atomic="true">
-                <div className={styles.counter}><i aria-hidden="true" />Destination {String(destination + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}</div>
-                <Link href={`/projects/${project.slug}`} className={styles.projectLink}>{project.name}<Arrow direction="diagonal" /></Link>
-              </div>
-              <div className={styles.stops} role="group" aria-label="Choose a destination">
-                {projects.map(({ name, slug }, index) => (
-                  <button key={slug} type="button" aria-label={`Fly to ${name}`} aria-pressed={destination === index} onClick={() => visit(index)}>
-                    <i aria-hidden="true" />
-                    <span className={styles.stopName}>{name}</span>
-                    <span aria-hidden="true" className={styles.stopNumber}>{String(index + 1).padStart(2, '0')}</span>
-                  </button>
-                ))}
-              </div>
-              <div className={styles.controls}>
-                <span className={styles.scrollCue} aria-hidden="true">Scroll to fly <Arrow direction="down" /></span>
-                {mode === 'playing' && <span className={styles.steeringHint}>
-                  <span className={styles.desktopHint}>Steer with the pointer or left and right arrows</span>
-                  <span className={styles.touchHint}>Tap the sky to steer</span>
-                </span>}
-                {available && (
-                  <button className={styles.pilot} type="button" onClick={toggleFlyby}>
-                    {mode === 'playing' ? 'Pause flyby' : mode === 'paused' ? 'Resume flyby' : mode === 'complete' ? 'Replay flyby' : 'Start flyby'}
-                  </button>
-                )}
-                <button type="button" aria-label="Previous project" onClick={() => visit(destination - 1)}><Arrow direction="left" /></button>
-                <button type="button" aria-label="Next project" onClick={() => visit(destination + 1)}><Arrow /></button>
-              </div>
-            </div>
-          )}
-        </div>
+        <PlanetScene />
       </div>
     </section>
   );

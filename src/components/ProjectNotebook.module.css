@@ -1,5 +1,4 @@
 .index, .casePage, .missingPage {
-  background: var(--surface);
   color: var(--text);
 }
 

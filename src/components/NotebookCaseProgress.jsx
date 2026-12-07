@@ -46,9 +46,9 @@ export default function NotebookCaseProgress({ slug, leads, publishedSlugs, chil
             {marked && <span aria-hidden="true">✓ </span>}
             {marked ? 'Project explored' : 'Mark project explored'}
           </button>
-          {needsLead && <p id="stamp-instruction" className={styles.hint}>Explore either part of this project to add it to your flight log.</p>}
+          {needsLead && <p id="stamp-instruction" className={styles.hint}>Explore either part of this project to add it to your project log.</p>}
           <div role="status" aria-atomic="true" className={styles.caseStatus}>
-            {marked && <p>{complete && 'Journey complete. '}{explored.length} of {total} projects explored.</p>}
+            {marked && <p>{complete && 'Collection complete. '}{explored.length} of {total} projects explored.</p>}
             {temporary && marked && <p className={styles.hint}>Newly explored projects are remembered until you reload this tab.</p>}
           </div>
         </div>

@@ -28,7 +28,7 @@ test('the static host serves the page data used when prefetching all five notebo
 
 test('only explicit stamps enter the reading list, and all five complete it in any order', async ({ page }) => {
   await page.goto('/#projects');
-  const readingList = page.getByRole('region', { name: 'Flight log' });
+  const readingList = page.getByRole('region', { name: 'Project log' });
   await expect(readingList).toContainText('0 of 5 projects explored');
   await page.goto('/projects/curalink');
   await followLead(page, 1);
@@ -44,11 +44,11 @@ test('only explicit stamps enter the reading list, and all five complete it in a
     await marked.press('Enter');
     await expect(page.getByRole('main').getByRole('status')).toContainText(`${index + 1} of 5 projects explored`);
   }
-  await expect(page.getByRole('main').getByRole('status')).toContainText('Journey complete');
+  await expect(page.getByRole('main').getByRole('status')).toContainText('Collection complete');
   await page.getByRole('link', { name: 'All projects', exact: true }).click();
   await expect(page).toHaveURL(/\/#projects$/);
   await page.reload();
-  await expect(readingList).toContainText('Journey complete');
+  await expect(readingList).toContainText('Collection complete');
   await readingList.locator('summary').press('Enter');
   await expect(readingList.getByRole('link')).toHaveCount(5);
   await readingList.getByRole('link', { name: 'CuraLink' }).click();
@@ -69,15 +69,15 @@ test('two tabs keep independent stamps and share a confirmed reset', async ({ pa
   }
 
   await page.getByRole('link', { name: 'All projects', exact: true }).click();
-  const readingList = page.getByRole('region', { name: 'Flight log' });
+  const readingList = page.getByRole('region', { name: 'Project log' });
   const reset = readingList.getByRole('button', { name: 'Reset progress' });
   await reset.click();
-  const dialog = page.getByRole('dialog', { name: 'Clear your flight log?' });
+  const dialog = page.getByRole('dialog', { name: 'Clear your project log?' });
   await dialog.getByRole('button', { name: 'Cancel' }).press('Enter');
   await expect(reset).toBeFocused();
   await expect(readingList).toContainText('2 of 5 projects explored');
   await reset.press('Enter');
-  await dialog.getByRole('button', { name: 'Clear flight log' }).click();
+  await dialog.getByRole('button', { name: 'Clear project log' }).click();
   await expect(readingList.getByRole('status')).toBeFocused();
   await expect(readingList).toContainText('0 of 5 projects explored');
   await expect(other.getByRole('button', { name: 'Mark project explored' })).toBeEnabled();

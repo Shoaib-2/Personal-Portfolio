@@ -26,7 +26,7 @@ export default function NotebookReadingList({ projects, progress }) {
   }
 
   return (
-    <section className={styles.readingList} aria-label="Flight log">
+    <section className={styles.readingList} aria-label="Project log">
       <div className={styles.progressLine}>
         <p ref={countLabel} tabIndex={-1} className={styles.count} role="status">
           <span aria-hidden="true" className={styles.tally}>
@@ -35,7 +35,7 @@ export default function NotebookReadingList({ projects, progress }) {
             ))}
           </span>
           <span>{explored.length} of {total} projects explored</span>
-          {complete && <strong className={styles.complete}>Journey complete</strong>}
+          {complete && <strong className={styles.complete}>Collection complete</strong>}
         </p>
         {(entries.length > 0 || resetMayReappear) && (
           <button className={styles.reset} type="button" aria-haspopup="dialog" onClick={openReset}>
@@ -46,7 +46,7 @@ export default function NotebookReadingList({ projects, progress }) {
 
       {entries.length > 0 ? (
         <details className={styles.savedList}>
-          <summary>Flight log</summary>
+          <summary>Project log</summary>
           <ul>
             {entries.map(({ name, slug }) => (
               <li key={slug}><Link href={`/projects/${slug}`}>{name}</Link></li>
@@ -54,7 +54,7 @@ export default function NotebookReadingList({ projects, progress }) {
           </ul>
         </details>
       ) : (
-        <p className={styles.hint}>Explore either part of a project, then add it to your flight log.</p>
+        <p className={styles.hint}>Explore either part of a project, then add it to your project log.</p>
       )}
       {resetMayReappear && (
         <p className={styles.hint} role="status">Earlier visits may return on reload because this browser could not clear saved progress.</p>
@@ -64,11 +64,11 @@ export default function NotebookReadingList({ projects, progress }) {
       )}
 
       <dialog ref={confirmation} className={styles.resetDialog} aria-labelledby="reset-notebook-title" aria-describedby="reset-notebook-description">
-        <h2 id="reset-notebook-title">Clear your flight log?</h2>
+        <h2 id="reset-notebook-title">Clear your project log?</h2>
         <p id="reset-notebook-description">This clears the project visits saved in this browser.</p>
         <form method="dialog">
           <button className={styles.cancel} type="submit">Cancel</button>
-          <button className={styles.confirm} type="button" onClick={confirmReset}>Clear flight log</button>
+          <button className={styles.confirm} type="button" onClick={confirmReset}>Clear project log</button>
         </form>
       </dialog>
     </section>
